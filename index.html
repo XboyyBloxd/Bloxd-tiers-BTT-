@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloxd PvP Tier List</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-white min-h-screen p-6 font-sans">
+  <div class="max-w-4xl mx-auto">
+    <h1 class="text-3xl font-extrabold text-amber-400 mb-1">Bloxd PvP Tier List</h1>
+    <p class="text-slate-400 mb-6">Official community rankings</p>
+
+    <div id="tabs" class="flex flex-wrap gap-2 mb-4"></div>
+
+    <input
+      id="search"
+      type="text"
+      placeholder="Search player username..."
+      class="w-full max-w-sm px-4 py-2 mb-6 rounded-lg bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-amber-400"
+    />
+
+    <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/60">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-slate-800 text-slate-400 text-sm">
+            <th class="p-4">#</th>
+            <th class="p-4">Player</th>
+            <th class="p-4">Region</th>
+            <th class="p-4">Points</th>
+            <th class="p-4">Tiers</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const POINTS = { HT1: 60, LT1: 45, RLT1: 45,  HT2: 30, LT2: 20, HT3: 10, LT3: 6, HT4: 4, LT4: 3, HT5: 2, LT5: 1 };
+    const MODES = ["Overall", "Sword", "Crystal", "UHC", "Pot", "Cart", "Mace", "Hole", "Bedwars"]; 
+
+    // EDIT YOUR PLAYERS HERE:
+    const PLAYERS = [
+      { name: "Xboyy", region: "AS", tiers: { Sword: "HT3", Crystal: "LT3"} },
+      { name: "Xtrory", region: "AS", tiers: { Sword: "LT2", Crystal: "HT2", Mace: "HT3", UHC: "HT3", Hole: "LT3", Skywars: "LT2" } },
+      { name: "Draftabilit", region: "OC", tiers: { Sword: "HT4", Crystal: "LT2", UHC: "HT3", Cart: "LT1", Mace: "LT2", Hole: "HT4", Bedwars: "HT5" } },
+      { name: "ign_convexy", region: "Unknown", tiers: { Sword: "HT2", Bedwars: "LT2"} },
+      { name: "CHUBYPNGUINPOOKIEG5NG", region: "Unkown", tiers: { Sword: "HT1", Cart: "HT5"} },
+      { name: "Hauntios", region: "Unkown", tiers: { Sword: "LT3", Crystal: "HT3", Cart: "RLT1", Mace: "HT3" } },
+      { name: "itz_bloxd_dk1ing", region: "Unkown", tiers: { Sword: "LT2", Bedwars: "LT2" } },
+      { name: "SneakyPuma", region: "Unkown", tiers: { Mace: "HT4" } },
+      { name: "thereelwembus", region: "NA", tiers: { Sword: "HT4", Crystal: "HT3", Mace: "HT1" } },
+      { name: "PoliteVillainXD_YT", region: "EU", tiers: { Sword: "LT4", Crystal: "LT5", Cart: "LT5", Mace: "HT5" } },
+    ];
+
+    let activeMode = "Overall";
+    let query = "";
+
+    function render() {
+      const tabsEl = document.getElementById("tabs");
+      tabsEl.innerHTML = MODES.map(m => `
+        <button onclick="setMode('${m}')" class="px-4 py-2 rounded-lg font-semibold ${activeMode === m ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'}">
+          ${m}
+        </button>
+      `).join("");
+
+      const ranked = PLAYERS.map(p => ({
+        ...p,
+        points: Object.values(p.tiers).reduce((sum, t) => sum + (POINTS[t] || 0), 0)
+      }))
+      .filter(p => p.name.toLowerCase().includes(query.toLowerCase()))
+      .filter(p => activeMode === "Overall" || p.tiers[activeMode])
+      .sort((a, b) => activeMode === "Overall" ? b.points - a.points : (POINTS[b.tiers[activeMode]] || 0) - (POINTS[a.tiers[activeMode]] || 0));
+
+      document.getElementById("leaderboard").innerHTML = ranked.map((p, i) => `
+        <tr class="border-b border-slate-800/60 hover:bg-slate-800/40">
+          <td class="p-4 font-bold text-slate-400">#${i + 1}</td>
+          <td class="p-4 font-bold text-lg">${p.name}</td>
+          <td class="p-4"><span class="px-2 py-1 text-xs font-bold rounded bg-slate-800">${p.region}</span></td>
+          <td class="p-4 font-semibold text-amber-400">${p.points} pts</td>
+          <td class="p-4 flex flex-wrap gap-2">
+            ${Object.entries(p.tiers).map(([mode, tier]) => `
+              <span class="px-2.5 py-1 text-xs font-bold rounded bg-slate-800 border border-slate-700">${mode}: <span class="text-amber-300">${tier}</span></span>
+            `).join("")}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function setMode(m) { activeMode = m; render(); }
+    document.getElementById("search").addEventListener("input", e => { query = e.target.value; render(); });
+    render();
+  </script>
+</body>
+</html>
